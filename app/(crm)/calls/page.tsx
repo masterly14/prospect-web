@@ -6,7 +6,13 @@ export const dynamic = "force-dynamic"
 
 export default async function CallsPage() {
   let leads: Awaited<ReturnType<typeof listCallQueue>> = []
-  let stats = { readyToCall: 0, needsPhone: 0, meetings: 0, calledToday: 0 }
+  let stats = {
+    readyToCall: 0,
+    needsPhone: 0,
+    meetings: 0,
+    calledToday: 0,
+    waitingRecall: 0,
+  }
   let dbError: string | null = null
 
   try {
@@ -20,8 +26,8 @@ export default async function CallsPage() {
       <header className="flex flex-col gap-2">
         <h1 className="text-2xl font-semibold tracking-tight">Cola de llamadas</h1>
         <p className="max-w-2xl text-sm text-muted-foreground">
-          Solo ICP con teléfono/WhatsApp. Llama, etiqueta el resultado en un clic y el
-          sistema aprende.
+          Solo ICP con teléfono/WhatsApp. Si no contestan, etiquétalo y vuelve solo a la
+          cola (ya / 2h / mañana). El dominio abre el sitio sin entrar al detalle.
         </p>
       </header>
 
@@ -29,8 +35,9 @@ export default async function CallsPage() {
         <p className="text-sm text-destructive">{dbError}</p>
       ) : (
         <>
-          <div className="grid gap-3 sm:grid-cols-4">
+          <div className="grid gap-3 sm:grid-cols-5">
             <Stat label="Listos para llamar" value={stats.readyToCall} />
+            <Stat label="Esperando rellamar" value={stats.waitingRecall} />
             <Stat label="Sin teléfono" value={stats.needsPhone} />
             <Stat label="Reuniones" value={stats.meetings} />
             <Stat label="Llamadas hoy" value={stats.calledToday} />

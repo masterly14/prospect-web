@@ -16,6 +16,16 @@ const OUTCOME_TO_OUTREACH: Record<CallOutcome, OutreachStatus> = {
   callback: "callback",
 }
 
+/** Default delay before a lead re-enters the call queue after no_answer/callback. */
+export function defaultRecallAt(
+  outcome: CallOutcome,
+  from: Date = new Date()
+): Date | null {
+  if (outcome !== "no_answer" && outcome !== "callback") return null
+  // Same-day retry bias for cold-call desk (2h). UI can override.
+  return new Date(from.getTime() + 2 * 60 * 60 * 1000)
+}
+
 export function hasCallableContact(input: {
   phone?: string | null
   whatsapp?: string | null
@@ -44,10 +54,7 @@ export async function recordCallAttempt(input: {
   nextActionAt?: Date | null
 }) {
   const outreachStatus = OUTCOME_TO_OUTREACH[input.outcome]
-  const nextCallAt =
-    input.outcome === "callback" || input.outcome === "no_answer"
-      ? (input.nextActionAt ?? new Date(Date.now() + 24 * 60 * 60 * 1000))
-      : input.nextActionAt ?? null
+  const nextCallAt = input.nextActionAt ?? defaultRecallAt(input.outcome)
 
   return prisma.$transaction(async (tx) => {
     const attempt = await tx.callAttempt.create({
@@ -84,6 +91,10 @@ export async function listCallQueue() {
         { outreachStatus: "queued_call" },
         { outreachStatus: "callback", nextCallAt: { lte: now } },
         { outreachStatus: "no_answer", nextCallAt: { lte: now } },
+        {
+          outreachStatus: { in: ["callback", "no_answer"] },
+          nextCallAt: null,
+        },
       ],
       AND: [
         {
@@ -92,6 +103,7 @@ export async function listCallQueue() {
       ],
     },
     orderBy: [
+      { callAttemptCount: "asc" },
       { latestScore: "desc" },
       { nextCallAt: "asc" },
       { updatedAt: "desc" },
@@ -104,21 +116,39 @@ export async function listCallQueue() {
 }
 
 export async function getCallDeskStats() {
-  const [readyToCall, needsPhone, meetings, calledToday] = await Promise.all([
-    prisma.lead.count({
-      where: {
-        outreachStatus: { in: ["queued_call", "callback", "no_answer"] },
-        OR: [{ phone: { not: null } }, { whatsapp: { not: null } }],
-      },
-    }),
-    prisma.lead.count({ where: { outreachStatus: "needs_phone" } }),
-    prisma.lead.count({ where: { outreachStatus: "meeting_set" } }),
-    prisma.callAttempt.count({
-      where: {
-        calledAt: { gte: new Date(new Date().setHours(0, 0, 0, 0)) },
-      },
-    }),
-  ])
+  const now = new Date()
+  const [readyToCall, needsPhone, meetings, calledToday, waitingRecall] =
+    await Promise.all([
+      prisma.lead.count({
+        where: {
+          status: "ready",
+          latestEsIcp: true,
+          OR: [
+            { outreachStatus: "queued_call" },
+            { outreachStatus: "callback", nextCallAt: { lte: now } },
+            { outreachStatus: "no_answer", nextCallAt: { lte: now } },
+          ],
+          AND: [
+            {
+              OR: [{ phone: { not: null } }, { whatsapp: { not: null } }],
+            },
+          ],
+        },
+      }),
+      prisma.lead.count({ where: { outreachStatus: "needs_phone" } }),
+      prisma.lead.count({ where: { outreachStatus: "meeting_set" } }),
+      prisma.callAttempt.count({
+        where: {
+          calledAt: { gte: new Date(new Date().setHours(0, 0, 0, 0)) },
+        },
+      }),
+      prisma.lead.count({
+        where: {
+          outreachStatus: { in: ["no_answer", "callback"] },
+          nextCallAt: { gt: now },
+        },
+      }),
+    ])
 
-  return { readyToCall, needsPhone, meetings, calledToday }
+  return { readyToCall, needsPhone, meetings, calledToday, waitingRecall }
 }

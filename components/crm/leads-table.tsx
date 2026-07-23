@@ -1,5 +1,6 @@
 import Link from "next/link"
 import type { Lead, Qualification } from "@prisma/client"
+import { ExternalLink } from "lucide-react"
 
 import { PipelineActions } from "@/components/pipeline-actions"
 import { StatusBadge } from "@/components/status-badge"
@@ -15,6 +16,14 @@ import {
 
 type LeadRow = Lead & {
   qualifications: Qualification[]
+}
+
+function siteHref(seedUrl: string) {
+  try {
+    return new URL(seedUrl).toString()
+  } catch {
+    return seedUrl.startsWith("http") ? seedUrl : `https://${seedUrl}`
+  }
 }
 
 export function LeadsTable({ leads }: { leads: LeadRow[] }) {
@@ -33,6 +42,7 @@ export function LeadsTable({ leads }: { leads: LeadRow[] }) {
         <TableHeader>
           <TableRow className="bg-muted/40 hover:bg-muted/40">
             <TableHead>Empresa</TableHead>
+            <TableHead>Sitio</TableHead>
             <TableHead>Estado</TableHead>
             <TableHead>ICP</TableHead>
             <TableHead>Score</TableHead>
@@ -51,6 +61,7 @@ export function LeadsTable({ leads }: { leads: LeadRow[] }) {
             const cities = lead.ciudades.length
               ? lead.ciudades
               : (q?.ciudades ?? [])
+            const site = siteHref(lead.seedUrl)
 
             return (
               <TableRow key={lead.id}>
@@ -61,12 +72,23 @@ export function LeadsTable({ leads }: { leads: LeadRow[] }) {
                   >
                     {lead.companyName ?? lead.domain}
                   </Link>
-                  <p className="text-xs text-muted-foreground">{lead.domain}</p>
                   {lead.lastError ? (
                     <p className="mt-1 max-w-xs truncate text-xs text-destructive">
                       {lead.lastError}
                     </p>
                   ) : null}
+                </TableCell>
+                <TableCell>
+                  <a
+                    href={site}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex max-w-[14rem] items-center gap-1 truncate text-sm text-foreground underline-offset-2 hover:underline"
+                    title={site}
+                  >
+                    {lead.domain}
+                    <ExternalLink className="size-3.5 shrink-0 opacity-70" />
+                  </a>
                 </TableCell>
                 <TableCell>
                   <StatusBadge status={lead.status} />

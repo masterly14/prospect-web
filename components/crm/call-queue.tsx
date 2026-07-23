@@ -4,29 +4,63 @@ import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { useState, useTransition } from "react"
 import type { CallAttempt, Lead, Qualification } from "@prisma/client"
-import { Phone } from "lucide-react"
+import { ExternalLink, Phone, RotateCcw } from "lucide-react"
 
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 
-const OUTCOMES = [
-  { id: "no_answer", label: "No contesta" },
-  { id: "wrong_number", label: "Número malo" },
-  { id: "gatekeeper", label: "Gatekeeper" },
-  { id: "pitched", label: "Pitch hecho" },
-  { id: "interested", label: "Interesado" },
-  { id: "meeting_set", label: "Reunión" },
-  { id: "not_icp", label: "No ICP" },
-  { id: "competitor", label: "Competidor" },
-  { id: "not_interested", label: "No interesado" },
-  { id: "callback", label: "Callback" },
-  { id: "do_not_call", label: "No llamar" },
+const RECALL_ACTIONS = [
+  {
+    id: "no_answer" as const,
+    label: "No contestó · ya",
+    hours: 0,
+    variant: "default" as const,
+  },
+  {
+    id: "no_answer" as const,
+    label: "No contestó · 2h",
+    hours: 2,
+    variant: "outline" as const,
+  },
+  {
+    id: "no_answer" as const,
+    label: "No contestó · mañana",
+    hours: 24,
+    variant: "outline" as const,
+  },
+  {
+    id: "callback" as const,
+    label: "Callback · mañana",
+    hours: 24,
+    variant: "outline" as const,
+  },
+]
+
+const OTHER_OUTCOMES = [
+  { id: "meeting_set", label: "Reunión", variant: "default" as const },
+  { id: "interested", label: "Interesado", variant: "outline" as const },
+  { id: "pitched", label: "Pitch hecho", variant: "outline" as const },
+  { id: "gatekeeper", label: "Gatekeeper", variant: "outline" as const },
+  { id: "wrong_number", label: "Número malo", variant: "outline" as const },
+  { id: "not_interested", label: "No interesado", variant: "outline" as const },
+  { id: "not_icp", label: "No ICP", variant: "destructive" as const },
+  { id: "competitor", label: "Competidor", variant: "destructive" as const },
+  { id: "do_not_call", label: "No llamar", variant: "destructive" as const },
 ] as const
 
 type CallLead = Lead & {
   callAttempts: CallAttempt[]
   qualifications: Qualification[]
+}
+
+function siteHref(seedUrl: string) {
+  try {
+    const url = new URL(seedUrl)
+    return url.toString()
+  } catch {
+    return seedUrl.startsWith("http") ? seedUrl : `https://${seedUrl}`
+  }
 }
 
 export function CallQueue({ leads }: { leads: CallLead[] }) {
@@ -35,7 +69,7 @@ export function CallQueue({ leads }: { leads: CallLead[] }) {
       <Card>
         <CardContent className="py-10 text-center text-sm text-muted-foreground">
           No hay leads listos para llamar. Corre discovery o espera a que haya ICP con
-          teléfono.
+          teléfono. Los “no contestó” vuelven solos cuando toca rellamar.
         </CardContent>
       </Card>
     )
@@ -56,13 +90,30 @@ function CallCard({ lead }: { lead: CallLead }) {
   const [error, setError] = useState<string | null>(null)
   const phone = lead.phone ?? lead.whatsapp
   const score = lead.latestScore ?? lead.qualifications[0]?.score
+  const isRecall =
+    lead.callAttemptCount > 0 ||
+    lead.outreachStatus === "no_answer" ||
+    lead.outreachStatus === "callback"
+  const site = siteHref(lead.seedUrl)
 
-  async function logOutcome(outcome: (typeof OUTCOMES)[number]["id"]) {
+  async function logOutcome(
+    outcome: string,
+    opts?: { hours?: number; notes?: string }
+  ) {
     setError(null)
+    const nextActionAt =
+      opts?.hours == null
+        ? undefined
+        : new Date(Date.now() + opts.hours * 60 * 60 * 1000).toISOString()
+
     const res = await fetch(`/api/leads/${lead.id}/calls`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ outcome }),
+      body: JSON.stringify({
+        outcome,
+        notes: opts?.notes,
+        nextActionAt,
+      }),
     })
     const data = await res.json().catch(() => ({}))
     if (!res.ok) {
@@ -81,9 +132,28 @@ function CallCard({ lead }: { lead: CallLead }) {
               {lead.companyName ?? lead.domain}
             </Link>
           </CardTitle>
-          <p className="mt-1 text-sm text-muted-foreground">{lead.domain}</p>
+          <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
+            <a
+              href={site}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1 text-foreground underline-offset-2 hover:underline"
+            >
+              {lead.domain}
+              <ExternalLink className="size-3.5 shrink-0 opacity-70" />
+            </a>
+            <span className="text-muted-foreground">abrir sitio</span>
+          </div>
           <div className="mt-2 flex flex-wrap gap-2">
             <Badge variant="secondary">score {score ?? "—"}</Badge>
+            {isRecall ? (
+              <Badge variant="default" className="gap-1">
+                <RotateCcw className="size-3" />
+                Rellamar · intento {Math.max(lead.callAttemptCount, 1)}
+              </Badge>
+            ) : (
+              <Badge variant="outline">1ª llamada</Badge>
+            )}
             <Badge variant="outline">{lead.outreachStatus}</Badge>
             {lead.ciudades.slice(0, 3).map((city) => (
               <Badge key={city} variant="outline">
@@ -106,30 +176,56 @@ function CallCard({ lead }: { lead: CallLead }) {
         </div>
       </CardHeader>
       <CardContent className="flex flex-col gap-3">
-        <div className="flex flex-wrap gap-2">
-          {OUTCOMES.map((outcome) => (
-            <Button
-              key={outcome.id}
-              size="sm"
-              variant={
-                outcome.id === "meeting_set"
-                  ? "default"
-                  : outcome.id === "do_not_call" || outcome.id === "not_icp"
-                    ? "destructive"
-                    : "outline"
-              }
-              disabled={pending}
-              onClick={() => void logOutcome(outcome.id)}
-            >
-              {outcome.label}
-            </Button>
-          ))}
+        <div>
+          <p className="mb-2 text-xs font-medium text-muted-foreground">
+            No contestó / volver a llamar
+          </p>
+          <div className="flex flex-wrap gap-2">
+            {RECALL_ACTIONS.map((action) => (
+              <Button
+                key={`${action.id}-${action.hours}`}
+                size="sm"
+                variant={action.variant}
+                disabled={pending}
+                onClick={() =>
+                  void logOutcome(action.id, {
+                    hours: action.hours,
+                    notes:
+                      action.hours === 0
+                        ? "No contestó; rellamar de inmediato"
+                        : `No contestó; rellamar en ${action.hours}h`,
+                  })
+                }
+              >
+                {action.label}
+              </Button>
+            ))}
+          </div>
+        </div>
+        <div>
+          <p className="mb-2 text-xs font-medium text-muted-foreground">Resultado</p>
+          <div className="flex flex-wrap gap-2">
+            {OTHER_OUTCOMES.map((outcome) => (
+              <Button
+                key={outcome.id}
+                size="sm"
+                variant={outcome.variant}
+                disabled={pending}
+                onClick={() => void logOutcome(outcome.id)}
+              >
+                {outcome.label}
+              </Button>
+            ))}
+          </div>
         </div>
         {error ? <p className="text-sm text-destructive">{error}</p> : null}
         {lead.callAttempts[0] ? (
           <p className="text-xs text-muted-foreground">
-            Último: {lead.callAttempts[0].outcome} ·{" "}
-            {lead.callAttempts[0].calledAt.toISOString()}
+            Último: {lead.callAttempts[0].outcome} · intento #{lead.callAttemptCount} ·{" "}
+            {new Date(lead.callAttempts[0].calledAt).toLocaleString("es-CO")}
+            {lead.nextCallAt
+              ? ` · próximo ${new Date(lead.nextCallAt).toLocaleString("es-CO")}`
+              : null}
           </p>
         ) : null}
       </CardContent>

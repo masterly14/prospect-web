@@ -45,7 +45,7 @@ export async function POST(request: Request, { params }: Params) {
     notes: parsed.data.notes,
     nextActionAt: parsed.data.nextActionAt
       ? new Date(parsed.data.nextActionAt)
-      : null,
+      : undefined,
   })
 
   return NextResponse.json({ attempt }, { status: 201 })
