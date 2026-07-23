@@ -96,18 +96,31 @@ El entrypoint es `npm run prospect:worker` → `scripts/railway-prospect.ts`:
 2. Process queued (`scrape → qualify` → `awaiting_review`)
 3. `prisma.$disconnect()` y `process.exit` — **obligatorio** para que el Cron de Railway no se quede colgado y salte la siguiente corrida
 
-### 3.2 Crear el service
+### 3.2 Crear el service / ejecutar ya
 
 1. Nuevo **Project** en Railway (o el mismo si preferís).
 2. **Add Service** → Deploy from GitHub → este repo.
-3. Settings del service:
-   - **Builder:** Dockerfile
-   - **Dockerfile path:** `Dockerfile.worker`
-   - **Start Command:** `npm run prospect:worker` (el Dockerfile ya lo define como `CMD`; podés dejarlo implícito)
-   - **Cron Schedule** (UTC): `0 13 * * 1-5`  
-     → 13:00 UTC = **08:00 Colombia (COT, UTC−5)**, lunes a viernes
+3. Settings del service (o vía `railway.json`):
+   - **Builder:** Dockerfile  
+   - **Dockerfile path:** `Dockerfile.worker`  
+   - **Start Command:** `npm run prospect:worker`  
+   - **Restart policy:** Never  
 4. Variables → las mismas de la sección 0.
 5. Deploy.
+
+**Ejecutar ahora (sin esperar al cron):** `railway.json` tiene `"cronSchedule": null`. Eso anula el cron del dashboard: **cada deploy corre el worker una vez y termina**. Hacé push + Redeploy.
+
+**Horario diario automático (después del primer smoke):** en `railway.json` cambiá a:
+
+```json
+"cronSchedule": "0 13 * * 1-5"
+```
+
+→ 13:00 UTC = **08:00 Colombia**, lunes a viernes. Push de nuevo.
+
+Atajo en el dashboard (sin tocar código): Settings → **Cron Schedule** → borrá el valor → **Deploy**.
+
+Si ves `tsx: not found` en logs: el worker necesita `tsx` instalado. `Dockerfile.worker` usa `npm ci --include=dev` y `tsx`/`dotenv` están en `dependencies`. Redeployá tras pull de esos cambios.
 
 Documentación Cron: [docs.railway.com/cron-jobs](https://docs.railway.com/cron-jobs).
 

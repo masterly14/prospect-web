@@ -1,9 +1,0 @@
-# Optional Railway config. Set Cron Schedule in the Railway dashboard
-# (Settings → Cron Schedule), e.g. `0 13 * * 1-5` (08:00 COT weekdays).
-[build]
-builder = "DOCKERFILE"
-dockerfilePath = "Dockerfile.worker"
-
-[deploy]
-startCommand = "npm run prospect:worker"
-restartPolicyType = "NEVER"

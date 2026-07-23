@@ -4,15 +4,17 @@ FROM mcr.microsoft.com/playwright:v1.61.1-jammy
 
 WORKDIR /app
 
-ENV NODE_ENV=production
 ENV PLAYWRIGHT_BROWSERS_PATH=/ms-playwright
 
 COPY package.json package-lock.json ./
-RUN npm ci
+# Include devDependencies: tsx (runtime), prisma CLI (generate), dotenv
+RUN npm ci --include=dev
 
 COPY prisma ./prisma
 RUN npx prisma generate
 
 COPY . .
+
+ENV NODE_ENV=production
 
 CMD ["npm", "run", "prospect:worker"]
