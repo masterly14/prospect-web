@@ -61,38 +61,39 @@ export function PipelineActions({
 
   return (
     <div className="flex flex-col gap-2">
-      <div className="flex flex-col gap-1.5">
-        <Button
-          size="sm"
-          variant="secondary"
-          className="w-full justify-start text-xs h-8"
-          disabled={pending || running}
-          onClick={() => void startPipeline()}
-        >
-          {running ? "En proceso…" : status === "queued" || status === "failed" ? "Iniciar pipeline" : "Reintentar pipeline"}
-        </Button>
+        <div className="flex flex-col gap-1.5">
         {status === "awaiting_review" ? (
-          <>
+          <div className="grid grid-cols-2 gap-2">
             <Button
               size="sm"
               variant="default"
-              className="w-full justify-start text-xs h-8"
+              className="w-full text-xs h-8"
               disabled={pending}
               onClick={() => void submitReview("approved")}
             >
-              Aprobar lead
+              Aprobar
             </Button>
             <Button
               size="sm"
               variant="destructive"
-              className="w-full justify-start text-xs h-8"
+              className="w-full text-xs h-8"
               disabled={pending}
               onClick={() => void submitReview("rejected")}
             >
-              Descartar lead
+              Descartar
             </Button>
-          </>
-        ) : null}
+          </div>
+        ) : (
+          <Button
+            size="sm"
+            variant="secondary"
+            className="w-full justify-start text-xs h-8"
+            disabled={pending || running}
+            onClick={() => void startPipeline()}
+          >
+            {running ? "En proceso…" : status === "queued" || status === "failed" ? "Iniciar pipeline" : "Reintentar pipeline"}
+          </Button>
+        )}
       </div>
       {error ? <p className="text-[10px] text-destructive px-1">{error}</p> : null}
     </div>
