@@ -40,12 +40,45 @@ export async function promoteDiscoveryBatch(
     byDomain.set(result.domain, result)
   }
 
-  const candidates = [...byDomain.values()].slice(0, maxCandidates)
+  const unique = [...byDomain.values()]
+  const domains = unique.map((row) => row.domain!).filter(Boolean)
+  const existingLeads =
+    domains.length === 0
+      ? []
+      : await prisma.lead.findMany({
+          where: { domain: { in: domains } },
+          select: { id: true, domain: true },
+        })
+  const existingByDomain = new Map(existingLeads.map((lead) => [lead.domain, lead.id]))
+
+  // Mark already-known domains without consuming the probe budget.
+  const fresh: typeof unique = []
+  let skippedExisting = 0
+  for (const candidate of unique) {
+    const domain = candidate.domain!
+    const existingId = existingByDomain.get(domain)
+    if (!existingId) {
+      fresh.push(candidate)
+      continue
+    }
+    await prisma.discoveryResult.updateMany({
+      where: { batchId, domain },
+      data: {
+        leadId: existingId,
+        promoted: true,
+        promotionSkipReason: "already_exists",
+        probedAt: new Date(),
+      },
+    })
+    skippedExisting += 1
+  }
+
+  const candidates = fresh.slice(0, maxCandidates)
   const summary = {
     considered: candidates.length,
     promoted: 0,
     skippedNoContact: 0,
-    skippedExisting: 0,
+    skippedExisting,
     probeErrors: 0,
     pipelinesStarted: 0,
     pipelineErrors: 0,
@@ -53,20 +86,6 @@ export async function promoteDiscoveryBatch(
 
   for (const candidate of candidates) {
     const domain = candidate.domain!
-    const existing = await prisma.lead.findUnique({ where: { domain } })
-    if (existing) {
-      await prisma.discoveryResult.updateMany({
-        where: { batchId, domain },
-        data: {
-          leadId: existing.id,
-          promoted: true,
-          promotionSkipReason: "already_exists",
-          probedAt: new Date(),
-        },
-      })
-      summary.skippedExisting += 1
-      continue
-    }
 
     const probe = await probeContact(candidate.url)
     if (probe.error) summary.probeErrors += 1

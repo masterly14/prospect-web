@@ -22,20 +22,24 @@ async function main() {
   const startPipeline = !hasFlag("no-pipeline")
   const requirePhone = hasFlag("require-phone")
 
+  const maxQueries = readNumberArg("maxQueries", 32)
+  const count = readNumberArg("count", 10)
+  const maxPromote = readNumberArg("maxPromote", 40)
+
   console.log("\nRunning discovery batch…")
   console.log({
     promote,
     startPipeline,
     requirePhone,
-    maxQueries: readNumberArg("maxQueries", 16),
-    count: readNumberArg("count", 10),
-    maxPromote: readNumberArg("maxPromote", 15),
+    maxQueries,
+    count,
+    maxPromote,
   })
 
   const result = await runDiscoveryBatch({
-    maxQueries: readNumberArg("maxQueries", 16),
-    count: readNumberArg("count", 10),
-    maxPromote: readNumberArg("maxPromote", 15),
+    maxQueries,
+    count,
+    maxPromote,
     promote,
     startPipeline,
     requirePhone,

@@ -1,4 +1,4 @@
-export const ICP_PROMPT_VERSION = "icp-v1.3.0"
+export const ICP_PROMPT_VERSION = "icp-v1.4.0"
 
 /**
  * Product context (Your Host / Real State Pilot):
@@ -25,12 +25,14 @@ Empresa OPERATIVA que renta o administra un portafolio real de unidades
 O administra para terceros propietarios.
 
 REQUISITO GEOGRÁFICO OBLIGATORIO:
-- Debe operar propiedades en Colombia y, para la campaña actual, en Bogotá
-  y/o Medellín.
-- Estar bien posicionado en una búsqueda que menciona Bogotá/Medellín NO
-  demuestra ubicación. Solo usa el contenido del sitio.
+- Debe operar propiedades en Colombia, en el mercado turístico objetivo:
+  Bogotá, Medellín, Pereira, Cartagena, Santa Marta, Cali, Barranquilla,
+  San Andrés, Armenia, Manizales, Bucaramanga y/o Villa de Leyva (y zonas
+  satélite claras de esas ciudades).
+- Estar bien posicionado en una búsqueda que menciona una ciudad NO demuestra
+  ubicación. Solo usa el contenido del sitio.
 - Si el sitio opera únicamente fuera de Colombia (España, México, EE. UU.,
-  etc.) o en ciudades distintas al mercado objetivo, es_icp=false aunque el
+  etc.) o solo en ciudades fuera de ese listado, es_icp=false aunque el
   modelo de negocio sea correcto.
 
 Perfil ideal (ej. Cozy Apartments): operación local/regional, inventario
@@ -64,7 +66,7 @@ NO ES ICP — descarta sin excepción
 6. Un solo anfitrión con 1 propiedad.
 7. Inmobiliarias de SOLO compra-venta (sin operación de arriendo recurrente).
 8. Coworking/coliving puro, directorios, blogs, medios.
-9. Operadores fuera del mercado objetivo Bogotá/Medellín, incluyendo
+9. Operadores fuera del mercado geográfico objetivo en Colombia, o
    operadores extranjeros.
 
 Regla crítica de desambiguación:
@@ -97,9 +99,10 @@ Preguntas a responder con evidencia del texto:
    producto de listados?
 3) ¿El dolor operativo (limpiezas, mensajes, reportes, facturas por unidad)
    encaja con un comprador, o ya venden esa capa tecnológica?
-4) ¿Qué ciudades aparecen literalmente en el sitio? ¿Opera en Bogotá o
-   Medellín, Colombia? No infieras ubicación desde la query ni desde la URL
-   que originó el discovery.
+4) ¿Qué ciudades aparecen literalmente en el sitio? ¿Opera en el mercado
+   objetivo (Bogotá, Medellín, Pereira, Cartagena, Santa Marta, Cali,
+   Barranquilla, San Andrés, Armenia, Manizales, Bucaramanga, Villa de Leyva)?
+   No infieras ubicación desde la query ni desde la URL de discovery.
 
 Dominio: ${input.domain}
 URL semilla: ${input.seedUrl}

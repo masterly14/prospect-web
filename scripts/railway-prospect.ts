@@ -19,10 +19,10 @@ function envInt(name: string, fallback: number) {
 }
 
 async function main() {
-  const maxQueries = envInt("PROSPECT_MAX_QUERIES", 16)
+  const maxQueries = envInt("PROSPECT_MAX_QUERIES", 32)
   const count = envInt("PROSPECT_COUNT", 10)
-  const maxPromote = envInt("PROSPECT_MAX_PROMOTE", 15)
-  const processLimit = envInt("PROSPECT_PROCESS_LIMIT", 20)
+  const maxPromote = envInt("PROSPECT_MAX_PROMOTE", 40)
+  const processLimit = envInt("PROSPECT_PROCESS_LIMIT", 40)
 
   console.log("\n[railway-prospect] discovery…")
   console.log({ maxQueries, count, maxPromote })

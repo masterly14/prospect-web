@@ -27,6 +27,21 @@ describe("applyGeographyGate", () => {
     ).toBe(true)
   })
 
+  it("accepts tourist-market cities like Pereira and Cartagena", () => {
+    expect(
+      applyGeographyGate(
+        qualification(["Pereira"]),
+        "Administración Airbnb en Pereira y Dosquebradas"
+      ).es_icp
+    ).toBe(true)
+    expect(
+      applyGeographyGate(
+        qualification(["Cartagena"]),
+        "Alquileres amoblados en Cartagena Bocagrande"
+      ).es_icp
+    ).toBe(true)
+  })
+
   it("rejects Vacation Benalmádena even if its business model fits", () => {
     const result = applyGeographyGate(
       qualification(["Benalmádena", "Torremolinos", "Málaga"]),
@@ -38,9 +53,9 @@ describe("applyGeographyGate", () => {
     expect(result.razon_descarte).toMatch(/Fuera del mercado geográfico/)
   })
 
-  it("rejects a non-target city even without a country", () => {
+  it("rejects a city outside the Colombian tourist target list", () => {
     expect(
-      applyGeographyGate(qualification(["Cartagena"]), "Alquileres en Cartagena")
+      applyGeographyGate(qualification(["Pasto"]), "Alquileres en Pasto")
         .es_icp
     ).toBe(false)
   })

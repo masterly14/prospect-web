@@ -18,7 +18,7 @@
     "test:watch": "vitest",
     "discovery:test:search": "tsx scripts/test-discovery.ts --maxQueries=8 --count=10",
     "discovery:test:qualify": "tsx scripts/test-qualify.ts",
-    "discovery:run": "tsx scripts/run-discovery.ts --maxQueries=16 --count=10 --maxPromote=15 --no-pipeline",
+    "discovery:run": "tsx scripts/run-discovery.ts --maxQueries=32 --count=10 --maxPromote=40 --no-pipeline",
     "leads:process": "tsx scripts/process-queued.ts",
     "prospect:worker": "tsx scripts/railway-prospect.ts"
   },

@@ -8,6 +8,7 @@ import {
 } from "@/lib/agents/prompts/icp-classifier"
 import { getModelId } from "@/lib/ai/models"
 import { getQualifierModel } from "@/lib/ai/deepseek"
+import { TARGET_CITY_ALIASES, TARGET_MARKET_LABEL } from "@/lib/discovery/geography"
 import { quoteExistsInCorpus } from "@/lib/scraping/utils"
 
 export const EXCLUSION_PATTERNS: Array<{ id: string; re: RegExp }> = [
@@ -86,7 +87,6 @@ export function applyEvidenceGate(
   }
 }
 
-const TARGET_CITY_ALIASES = ["bogota", "medellin"]
 const EXPLICIT_FOREIGN_GEO =
   /\b(españa|spain|málaga|malaga|benalmádena|benalmadena|torremolinos|costa del sol|andalucía|andalucia)\b/i
 
@@ -98,9 +98,9 @@ function normalizeGeo(value: string): string {
 }
 
 /**
- * The current campaign only targets operators serving Bogotá and/or Medellín.
- * Search-query location is never passed as proof; the gate uses model-extracted
- * cities plus explicit geographic text from the scraped corpus.
+ * Campaign targets short-stay operators in the configured Colombian tourist cities.
+ * Search-query location is never proof; the gate uses model-extracted cities plus
+ * explicit foreign geographic text from the scraped corpus.
  */
 export function applyGeographyGate(
   llm: LlmQualification,
@@ -125,7 +125,7 @@ export function applyGeographyGate(
     es_icp: false,
     score: Math.min(llm.score, 15),
     nivel_confianza: "alta",
-    razon_descarte: `Fuera del mercado geográfico objetivo (Bogotá/Medellín, Colombia). Ubicación detectada: ${detected}.`,
+    razon_descarte: `Fuera del mercado geográfico objetivo (${TARGET_MARKET_LABEL}, Colombia). Ubicación detectada: ${detected}.`,
   }
 }
 

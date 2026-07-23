@@ -3,7 +3,8 @@ import { searchBrave } from "@/lib/discovery/brave"
 import { discoveryExclusionReason } from "@/lib/discovery/exclusions"
 import { persistDiscoveryBatch } from "@/lib/discovery/persist-batch"
 import { promoteDiscoveryBatch } from "@/lib/discovery/promote"
-import { buildDiscoveryQueries } from "@/lib/discovery/queries"
+import { DISCOVERY_CITIES } from "@/lib/discovery/geography"
+import { pickDiscoveryQueries } from "@/lib/discovery/queries"
 import { normalizeDomain, normalizeUrl } from "@/lib/scraping/utils"
 
 function safeDomain(url: string): string | null {
@@ -29,9 +30,9 @@ export async function runDiscoveryBatch(options: RunDiscoveryOptions = {}) {
     throw new Error("BRAVE_SEARCH_API_KEY is missing")
   }
 
-  const maxQueries = options.maxQueries ?? 16
+  const maxQueries = options.maxQueries ?? 32
   const count = Math.min(options.count ?? 10, 20)
-  const queries = buildDiscoveryQueries().slice(0, maxQueries)
+  const queries = pickDiscoveryQueries(maxQueries)
   const batchKey = `discovery-${new Date().toISOString().replace(/[:.]/g, "-")}`
   const hits: DiscoveryRawHit[] = []
 
@@ -65,11 +66,11 @@ export async function runDiscoveryBatch(options: RunDiscoveryOptions = {}) {
   const { batch, summary } = await persistDiscoveryBatch({
     batchKey,
     mode: options.promote === false ? "search-only" : "search+promote",
-    cities: ["Bogotá", "Medellín"],
+    cities: [...DISCOVERY_CITIES],
     settings: {
       maxQueries,
       count,
-      maxPromote: options.maxPromote ?? 25,
+      maxPromote: options.maxPromote ?? 40,
       requirePhone: options.requirePhone ?? false,
     },
     hits,

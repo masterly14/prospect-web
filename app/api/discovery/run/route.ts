@@ -5,9 +5,9 @@ import { runDiscoveryBatch } from "@/lib/discovery/run-batch"
 import { prisma } from "@/lib/prisma"
 
 const runSchema = z.object({
-  maxQueries: z.number().int().min(1).max(32).optional(),
+  maxQueries: z.number().int().min(1).max(64).optional(),
   count: z.number().int().min(1).max(20).optional(),
-  maxPromote: z.number().int().min(1).max(50).optional(),
+  maxPromote: z.number().int().min(1).max(80).optional(),
   startPipeline: z.boolean().optional(),
   requirePhone: z.boolean().optional(),
   promote: z.boolean().optional(),

@@ -46,12 +46,36 @@ SCRAPER_DELAY_MS=500
 Opcional en Railway (defaults del worker):
 
 ```
-PROSPECT_MAX_QUERIES=16
+PROSPECT_MAX_QUERIES=32
 PROSPECT_COUNT=10
-PROSPECT_MAX_PROMOTE=15
-PROSPECT_PROCESS_LIMIT=20
+PROSPECT_MAX_PROMOTE=40
+PROSPECT_PROCESS_LIMIT=40
 ```
 
+Cron en `railway.json`: `0 13,20 * * 1-5` → **08:00 y 15:00 Colombia**, lun–vie. Las queries rotan cada 12h para no repetir el mismo bloque.
+
+Catálogo geográfico (`lib/discovery/geography.ts`): Bogotá, Medellín, **Pereira**, Cartagena, Santa Marta, Cali, Barranquilla, San Andrés, Armenia, Manizales, Bucaramanga, Villa de Leyva — con zonas (Bocagrande, Rodadero, Dosquebradas, etc.). El calificador ICP (`icp-v1.4.0`) acepta el mismo set.
+### Cómo escalar cuando “solo sale 1 lead”
+
+Tu log típico no significa capacidad de 1/día. Significa:
+
+```
+72 candidatos únicos
+→ budget probe (antes 15) gastado en tops de SERP
+→ 11 already_exists (cuentan mal si no se filtran antes)
+→ 3 sin contacto
+→ 1 nuevo promovido
+```
+
+**Reglas operativas:**
+
+1. **Presupuesto = solo dominios nuevos** — `promote` ya marca `already_exists` sin consumir `maxPromote`.
+2. **Subí el budget** — `PROSPECT_MAX_PROMOTE=40` (o 60) y `PROSPECT_PROCESS_LIMIT` igual; el costo es Playwright + DeepSeek.
+3. **2×/día + rotación** — cron `0 13,20 * * 1-5`; `pickDiscoveryQueries` cambia el bloque cada 12h.
+4. **Más zonas/templates** — editar `DISCOVERY_AREAS` / templates en `lib/discovery/queries.ts`.
+5. **Métrica correcta** — mirá `promoted` + leads nuevos en `/review`, no `rawResults`. Meta ~15–25 contactables/día hacia ~100/semana tras review.
+
+Cuando `uniqueCandidateDomains` altos pero `promoted` ~0 y `skippedExisting` ≈ candidatos: la mina top se agotó → el próximo slot de rotación debería traer zonas distintas.
 ---
 
 ## 1. Neon + migraciones
@@ -108,18 +132,15 @@ El entrypoint es `npm run prospect:worker` → `scripts/railway-prospect.ts`:
 4. Variables → las mismas de la sección 0.
 5. Deploy.
 
-**Ejecutar ahora (sin esperar al cron):** `railway.json` tiene `"cronSchedule": null`. Eso anula el cron del dashboard: **cada deploy corre el worker una vez y termina**. Hacé push + Redeploy.
+**Ejecutar ahora (sin esperar al cron):** en el dashboard, Settings → **Cron Schedule** → borrá temporalmente → **Deploy**. O poné `"cronSchedule": null` en `railway.json`, push, y después restaurá `0 13,20 * * 1-5`.
 
-**Horario diario automático (después del primer smoke):** en `railway.json` cambiá a:
+**Horario automático (prod):** `railway.json` usa:
 
 ```json
-"cronSchedule": "0 13 * * 1-5"
+"cronSchedule": "0 13,20 * * 1-5"
 ```
 
-→ 13:00 UTC = **08:00 Colombia**, lunes a viernes. Push de nuevo.
-
-Atajo en el dashboard (sin tocar código): Settings → **Cron Schedule** → borrá el valor → **Deploy**.
-
+→ 13:00 y 20:00 UTC = **08:00 y 15:00 Colombia**, lunes a viernes.
 Si ves `tsx: not found` en logs: el worker necesita `tsx` instalado. `Dockerfile.worker` usa `npm ci --include=dev` y `tsx`/`dotenv` están en `dependencies`. Redeployá tras pull de esos cambios.
 
 Documentación Cron: [docs.railway.com/cron-jobs](https://docs.railway.com/cron-jobs).

@@ -19,9 +19,9 @@ export function RunDiscoveryCard() {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
-        maxQueries: 16,
+        maxQueries: 32,
         count: 10,
-        maxPromote: 10,
+        maxPromote: 40,
         startPipeline: true,
         requirePhone: false,
         promote: true,

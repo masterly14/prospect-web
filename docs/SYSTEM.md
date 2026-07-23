@@ -23,11 +23,13 @@ La empresa **opera un portafolio de unidades de renta corta o media** (vacaciona
 
 El filtro clave es **operación recurrente de arriendos con múltiples unidades**, no un anfitrión con un solo apartamento, ni inmobiliaria de solo compra-venta, ni marketplace/app/plataforma de listados.
 
-**Geografía obligatoria:** para la campaña actual debe operar en Bogotá y/o
-Medellín, Colombia. La ciudad escrita en la query de Discovery no constituye
-evidencia; debe estar sustentada por el contenido del sitio. Operadores
-extranjeros (p. ej. Benalmádena/Málaga, España) se descartan aunque el modelo
-de negocio encaje.
+**Geografía obligatoria:** para la campaña actual debe operar en el mercado
+turístico objetivo de Colombia: Bogotá, Medellín, Pereira, Cartagena,
+Santa Marta, Cali, Barranquilla, San Andrés, Armenia, Manizales,
+Bucaramanga y/o Villa de Leyva. La ciudad escrita en la query de Discovery
+no constituye evidencia; debe estar sustentada por el contenido del sitio.
+Operadores extranjeros (p. ej. Benalmádena/Málaga, España) se descartan
+aunque el modelo de negocio encaje.
 
 ### 1.2 Señales de calce (fit) — mientras más marque, mejor
 | Señal | Por qué importa | Peso |
