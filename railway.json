@@ -7,6 +7,6 @@
   "deploy": {
     "startCommand": "npm run prospect:worker",
     "restartPolicyType": "NEVER",
-    "cronSchedule": "0 13,20 * * 1-5"
+    "cronSchedule": null
   }
 }
