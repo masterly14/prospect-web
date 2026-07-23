@@ -1,18 +1,17 @@
 import Link from "next/link"
 import type { Lead, Qualification } from "@prisma/client"
-import { ExternalLink } from "lucide-react"
+import { ExternalLink, MoreHorizontal, Phone, Mail } from "lucide-react"
 
 import { PipelineActions } from "@/components/pipeline-actions"
 import { StatusBadge } from "@/components/status-badge"
 import { Badge } from "@/components/ui/badge"
+import { Button } from "@/components/ui/button"
 import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table"
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu"
 
 type LeadRow = Lead & {
   qualifications: Qualification[]
@@ -29,97 +28,79 @@ function siteHref(seedUrl: string) {
 export function LeadsTable({ leads }: { leads: LeadRow[] }) {
   if (leads.length === 0) {
     return (
-      <div className="rounded-xl border border-dashed border-border px-6 py-12 text-center text-sm text-muted-foreground">
-        No hay leads con estos filtros. Añade uno o ejecuta{" "}
-        <code className="text-xs">npm run db:seed</code>.
+      <div className="flex min-h-[400px] flex-col items-center justify-center rounded-xl border border-dashed border-border/50 bg-muted/10 px-6 py-12 text-center">
+        <p className="text-sm text-muted-foreground">No hay leads en esta vista.</p>
       </div>
     )
   }
 
   return (
-    <div className="overflow-hidden rounded-xl border border-border">
-      <Table>
-        <TableHeader>
-          <TableRow className="bg-muted/40 hover:bg-muted/40">
-            <TableHead>Empresa</TableHead>
-            <TableHead>Sitio</TableHead>
-            <TableHead>Estado</TableHead>
-            <TableHead>ICP</TableHead>
-            <TableHead>Score</TableHead>
-            <TableHead>Confianza</TableHead>
-            <TableHead>Ciudades</TableHead>
-            <TableHead>Contacto</TableHead>
-            <TableHead className="text-right">Acciones</TableHead>
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {leads.map((lead) => {
-            const q = lead.qualifications[0]
-            const score = lead.latestScore ?? q?.score
-            const confidence = lead.latestConfidence ?? q?.nivelConfianza
-            const esIcp = lead.latestEsIcp ?? q?.esIcp
-            const cities = lead.ciudades.length
-              ? lead.ciudades
-              : (q?.ciudades ?? [])
-            const site = siteHref(lead.seedUrl)
+    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+      {leads.map((lead) => {
+        const q = lead.qualifications[0]
+        const score = lead.latestScore ?? q?.score
+        const esIcp = lead.latestEsIcp ?? q?.esIcp
+        const cities = lead.ciudades.length ? lead.ciudades : (q?.ciudades ?? [])
+        const site = siteHref(lead.seedUrl)
+        const hasPhone = Boolean(lead.phone || lead.whatsapp)
+        const hasEmail = Boolean(lead.email)
 
-            return (
-              <TableRow key={lead.id}>
-                <TableCell>
-                  <Link
-                    href={`/leads/${lead.id}`}
-                    className="font-medium hover:underline"
-                  >
-                    {lead.companyName ?? lead.domain}
-                  </Link>
-                  {lead.lastError ? (
-                    <p className="mt-1 max-w-xs truncate text-xs text-destructive">
-                      {lead.lastError}
-                    </p>
-                  ) : null}
-                </TableCell>
-                <TableCell>
-                  <a
-                    href={site}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex max-w-[14rem] items-center gap-1 truncate text-sm text-foreground underline-offset-2 hover:underline"
-                    title={site}
-                  >
-                    {lead.domain}
-                    <ExternalLink className="size-3.5 shrink-0 opacity-70" />
-                  </a>
-                </TableCell>
-                <TableCell>
-                  <StatusBadge status={lead.status} />
-                </TableCell>
-                <TableCell>
-                  {esIcp == null ? (
-                    <span className="text-muted-foreground">—</span>
-                  ) : esIcp ? (
-                    <Badge variant="secondary">Sí</Badge>
-                  ) : (
-                    <Badge variant="outline">No</Badge>
-                  )}
-                </TableCell>
-                <TableCell className="tabular-nums">{score ?? "—"}</TableCell>
-                <TableCell>{confidence ?? "—"}</TableCell>
-                <TableCell className="max-w-[10rem] truncate text-muted-foreground">
-                  {cities.length ? cities.join(", ") : "—"}
-                </TableCell>
-                <TableCell className="max-w-[12rem] truncate text-xs text-muted-foreground">
-                  {lead.email ?? lead.phone ?? lead.whatsapp ?? "—"}
-                </TableCell>
-                <TableCell className="text-right">
-                  <div className="flex justify-end">
+        return (
+          <div
+            key={lead.id}
+            className="group relative flex flex-col rounded-xl border border-border/50 bg-card p-4 text-card-foreground shadow-sm transition-all hover:border-border hover:shadow-md"
+          >
+            <div className="flex items-start justify-between gap-4">
+              <div className="min-w-0 flex-1">
+                <Link
+                  href={`/leads/${lead.id}`}
+                  className="truncate text-sm font-semibold hover:underline"
+                >
+                  {lead.companyName || lead.domain}
+                </Link>
+                <a
+                  href={site}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="mt-0.5 flex items-center gap-1 truncate text-xs text-muted-foreground hover:text-foreground"
+                >
+                  {lead.domain}
+                  <ExternalLink className="size-3 opacity-50" />
+                </a>
+              </div>
+              <DropdownMenu>
+                <DropdownMenuTrigger className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md hover:bg-muted opacity-0 group-hover:opacity-100 transition-opacity">
+                  <MoreHorizontal className="size-4 text-muted-foreground" />
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end" className="w-48">
+                  <div className="px-2 py-1.5">
                     <PipelineActions leadId={lead.id} status={lead.status} />
                   </div>
-                </TableCell>
-              </TableRow>
-            )
-          })}
-        </TableBody>
-      </Table>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            </div>
+
+            <div className="mt-4 flex flex-wrap items-center gap-2">
+              <StatusBadge status={lead.status} />
+              {esIcp != null && (
+                <Badge variant={esIcp ? "secondary" : "outline"} className="text-[10px]">
+                  {esIcp ? "ICP" : "No ICP"} {score ? `· ${score}` : ""}
+                </Badge>
+              )}
+            </div>
+
+            <div className="mt-auto pt-4 flex items-center justify-between text-xs text-muted-foreground">
+              <div className="truncate pr-2">
+                {cities.length > 0 ? cities[0] : "Sin ciudad"}
+              </div>
+              <div className="flex shrink-0 items-center gap-2">
+                {hasPhone && <Phone className="size-3.5" />}
+                {hasEmail && <Mail className="size-3.5" />}
+              </div>
+            </div>
+          </div>
+        )
+      })}
     </div>
   )
 }

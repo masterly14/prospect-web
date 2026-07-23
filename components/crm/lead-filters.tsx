@@ -103,7 +103,7 @@ function FilterSelect({
     <div className="flex w-full flex-col gap-1.5 sm:w-40">
       <Label>{label}</Label>
       <select
-        className="h-9 rounded-4xl border border-input bg-input/30 px-3 text-sm outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
+        className="h-9 w-full appearance-none rounded-md border border-border/50 bg-card px-3 text-sm text-foreground shadow-sm transition-colors focus-visible:border-ring focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
         value={value}
         disabled={disabled}
         onChange={(event) => onChange(event.target.value)}

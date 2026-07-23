@@ -137,85 +137,90 @@ function CallCard({ lead }: { lead: CallLead }) {
               href={site}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 text-foreground underline-offset-2 hover:underline"
+              className="inline-flex items-center gap-1 text-muted-foreground underline-offset-2 hover:text-foreground hover:underline"
             >
+              <ExternalLink className="size-3.5 shrink-0" />
               {lead.domain}
-              <ExternalLink className="size-3.5 shrink-0 opacity-70" />
             </a>
-            <span className="text-muted-foreground">abrir sitio</span>
           </div>
-          <div className="mt-2 flex flex-wrap gap-2">
-            <Badge variant="secondary">score {score ?? "—"}</Badge>
+          <div className="mt-3 flex flex-wrap gap-2">
+            <Badge variant="secondary" className="bg-secondary/50 font-normal">score {score ?? "—"}</Badge>
             {isRecall ? (
-              <Badge variant="default" className="gap-1">
+              <Badge variant="default" className="gap-1 font-normal">
                 <RotateCcw className="size-3" />
                 Rellamar · intento {Math.max(lead.callAttemptCount, 1)}
               </Badge>
             ) : (
-              <Badge variant="outline">1ª llamada</Badge>
+              <Badge variant="outline" className="font-normal border-border/50">1ª llamada</Badge>
             )}
-            <Badge variant="outline">{lead.outreachStatus}</Badge>
+            <Badge variant="outline" className="font-normal border-border/50">{lead.outreachStatus}</Badge>
             {lead.ciudades.slice(0, 3).map((city) => (
-              <Badge key={city} variant="outline">
+              <Badge key={city} variant="outline" className="font-normal border-border/50">
                 {city}
               </Badge>
             ))}
           </div>
         </div>
-        <div className="text-right">
+        <div className="text-right shrink-0">
           <a
             href={phone ? `tel:${phone.replace(/\s+/g, "")}` : undefined}
-            className="inline-flex items-center gap-2 text-lg font-semibold tabular-nums"
+            className="inline-flex items-center gap-2 rounded-md bg-primary/10 px-3 py-1.5 text-sm font-medium text-primary hover:bg-primary/20 transition-colors"
           >
-            <Phone className="size-4" />
+            <Phone className="size-3.5" />
             {phone ?? "Sin teléfono"}
           </a>
           {lead.whatsapp && lead.phone !== lead.whatsapp ? (
-            <p className="mt-1 text-xs text-muted-foreground">WA {lead.whatsapp}</p>
+            <p className="mt-2 text-xs text-muted-foreground">WA {lead.whatsapp}</p>
           ) : null}
         </div>
       </CardHeader>
-      <CardContent className="flex flex-col gap-3">
-        <div>
-          <p className="mb-2 text-xs font-medium text-muted-foreground">
-            No contestó / volver a llamar
-          </p>
-          <div className="flex flex-wrap gap-2">
-            {RECALL_ACTIONS.map((action) => (
-              <Button
-                key={`${action.id}-${action.hours}`}
-                size="sm"
-                variant={action.variant}
-                disabled={pending}
-                onClick={() =>
-                  void logOutcome(action.id, {
-                    hours: action.hours,
-                    notes:
-                      action.hours === 0
-                        ? "No contestó; rellamar de inmediato"
-                        : `No contestó; rellamar en ${action.hours}h`,
-                  })
-                }
-              >
-                {action.label}
-              </Button>
-            ))}
+      <CardContent className="flex flex-col gap-4 pt-4 border-t border-border/30">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div>
+            <p className="mb-2.5 text-xs font-medium text-muted-foreground uppercase tracking-wider">
+              No contestó / Volver a llamar
+            </p>
+            <div className="flex flex-wrap gap-2">
+              {RECALL_ACTIONS.map((action) => (
+                <Button
+                  key={`${action.id}-${action.hours}`}
+                  size="sm"
+                  variant={action.variant === "default" ? "secondary" : "outline"}
+                  className="h-7 text-xs"
+                  disabled={pending}
+                  onClick={() =>
+                    void logOutcome(action.id, {
+                      hours: action.hours,
+                      notes:
+                        action.hours === 0
+                          ? "No contestó; rellamar de inmediato"
+                          : `No contestó; rellamar en ${action.hours}h`,
+                    })
+                  }
+                >
+                  {action.label}
+                </Button>
+              ))}
+            </div>
           </div>
-        </div>
-        <div>
-          <p className="mb-2 text-xs font-medium text-muted-foreground">Resultado</p>
-          <div className="flex flex-wrap gap-2">
-            {OTHER_OUTCOMES.map((outcome) => (
-              <Button
-                key={outcome.id}
-                size="sm"
-                variant={outcome.variant}
-                disabled={pending}
-                onClick={() => void logOutcome(outcome.id)}
-              >
-                {outcome.label}
-              </Button>
-            ))}
+          <div>
+            <p className="mb-2.5 text-xs font-medium text-muted-foreground uppercase tracking-wider">
+              Resultado de la llamada
+            </p>
+            <div className="flex flex-wrap gap-2">
+              {OTHER_OUTCOMES.map((outcome) => (
+                <Button
+                  key={outcome.id}
+                  size="sm"
+                  variant={outcome.variant === "default" ? "default" : outcome.variant === "destructive" ? "destructive" : "outline"}
+                  className="h-7 text-xs"
+                  disabled={pending}
+                  onClick={() => void logOutcome(outcome.id)}
+                >
+                  {outcome.label}
+                </Button>
+              ))}
+            </div>
           </div>
         </div>
         {error ? <p className="text-sm text-destructive">{error}</p> : null}

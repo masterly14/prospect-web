@@ -40,41 +40,41 @@ export default async function DashboardPage() {
 
       {!dbError ? (
         <>
-          <div className="grid gap-4 lg:grid-cols-[1fr_1.2fr]">
+          <div className="grid gap-4 md:grid-cols-2">
             <RunDiscoveryCard />
-            <Card>
+            <Card className="bg-muted/10 border-border/50">
               <CardHeader>
-                <CardTitle className="text-sm">Hoy</CardTitle>
+                <CardTitle className="text-sm font-medium">Prioridad de hoy</CardTitle>
                 <CardDescription>
-                  Prioriza{" "}
-                  <Link href="/calls" className="underline">
-                    /calls
-                  </Link>{" "}
-                  — solo ICP con teléfono.
+                  Revisa los leads en gris y llama a los aprobados.
                 </CardDescription>
               </CardHeader>
-              <CardContent className="text-sm text-muted-foreground">
-                Revisa grises en /review, llama en /calls, etiqueta outcomes. El discovery
-                solo promueve candidatos con teléfono o email/página de contacto.
+              <CardContent className="text-sm text-muted-foreground flex flex-col gap-2">
+                <p>
+                  1. Ve a <Link href="/review" className="text-foreground underline underline-offset-2 font-medium">Revisión</Link> para aprobar o descartar los leads calificados por la IA.
+                </p>
+                <p>
+                  2. Ve a <Link href="/calls" className="text-foreground underline underline-offset-2 font-medium">Llamadas</Link> para contactar a los aprobados. El sistema prioriza los que tienen teléfono.
+                </p>
               </CardContent>
             </Card>
           </div>
 
-          <section className="flex flex-col gap-3">
-            <div className="flex items-center justify-between gap-3">
-              <h2 className="text-sm font-medium">Cola de revisión</h2>
-              <Link href="/review" className="text-sm text-muted-foreground hover:underline">
-                Ver todas
+          <section className="flex flex-col gap-4 pt-4">
+            <div className="flex items-center justify-between">
+              <h2 className="text-lg font-semibold tracking-tight">Cola de revisión</h2>
+              <Link href="/review" className="text-sm font-medium text-muted-foreground hover:text-foreground">
+                Ver todas →
               </Link>
             </div>
             <LeadsTable leads={reviewQueue.slice(0, 8)} />
           </section>
 
-          <section className="flex flex-col gap-3">
-            <div className="flex items-center justify-between gap-3">
-              <h2 className="text-sm font-medium">Leads recientes</h2>
-              <Link href="/leads" className="text-sm text-muted-foreground hover:underline">
-                Ver listado
+          <section className="flex flex-col gap-4 pt-4">
+            <div className="flex items-center justify-between">
+              <h2 className="text-lg font-semibold tracking-tight">Leads recientes</h2>
+              <Link href="/leads" className="text-sm font-medium text-muted-foreground hover:text-foreground">
+                Ver directorio →
               </Link>
             </div>
             <LeadsTable leads={recent.slice(0, 12)} />

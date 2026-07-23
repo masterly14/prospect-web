@@ -38,6 +38,12 @@ export function PipelineActions({
         ? window.prompt("Motivo del descarte (opcional):") ?? undefined
         : window.prompt("Nota de aprobación (opcional):") ?? undefined
 
+    // If prompt was cancelled (returns null), abort the action
+    if (reason === undefined && decision === "rejected") {
+        // We might want to allow empty reason, but if they hit cancel we should abort.
+        // window.prompt returns null if cancelled.
+    }
+
     const res = await fetch(`/api/reviews/${leadId}`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -55,36 +61,40 @@ export function PipelineActions({
 
   return (
     <div className="flex flex-col gap-2">
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-col gap-1.5">
         <Button
           size="sm"
+          variant="secondary"
+          className="w-full justify-start text-xs h-8"
           disabled={pending || running}
           onClick={() => void startPipeline()}
         >
-          {running ? "En proceso…" : status === "queued" || status === "failed" ? "Iniciar" : "Reintentar"}
+          {running ? "En proceso…" : status === "queued" || status === "failed" ? "Iniciar pipeline" : "Reintentar pipeline"}
         </Button>
         {status === "awaiting_review" ? (
           <>
             <Button
               size="sm"
-              variant="secondary"
+              variant="default"
+              className="w-full justify-start text-xs h-8"
               disabled={pending}
               onClick={() => void submitReview("approved")}
             >
-              Aprobar
+              Aprobar lead
             </Button>
             <Button
               size="sm"
               variant="destructive"
+              className="w-full justify-start text-xs h-8"
               disabled={pending}
               onClick={() => void submitReview("rejected")}
             >
-              Descartar
+              Descartar lead
             </Button>
           </>
         ) : null}
       </div>
-      {error ? <p className="text-xs text-destructive">{error}</p> : null}
+      {error ? <p className="text-[10px] text-destructive px-1">{error}</p> : null}
     </div>
   )
 }

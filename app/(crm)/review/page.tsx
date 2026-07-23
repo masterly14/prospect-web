@@ -19,7 +19,7 @@ export default async function ReviewPage() {
         <h1 className="text-2xl font-semibold tracking-tight">Revisión humana</h1>
         <p className="max-w-2xl text-sm text-muted-foreground">
           Calibración: el 100% de los leads calificados pasan por aquí antes de
-          enriquecimiento. Aprueba operadores tipo Cozy; descarta marketplaces/apps.
+          entrar a la cola de llamadas. Aprueba operadores tipo Cozy; descarta marketplaces/apps.
         </p>
       </header>
 

@@ -2,26 +2,37 @@ import { Badge } from "@/components/ui/badge"
 import { cn } from "@/lib/utils"
 
 const STATUS_STYLES: Record<string, string> = {
-  queued: "bg-muted text-muted-foreground",
-  scraping: "bg-sky-500/15 text-sky-700 dark:text-sky-300",
-  qualifying: "bg-indigo-500/15 text-indigo-700 dark:text-indigo-300",
-  awaiting_review: "bg-amber-500/15 text-amber-800 dark:text-amber-300",
-  enriching: "bg-violet-500/15 text-violet-700 dark:text-violet-300",
-  ready: "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300",
-  rejected: "bg-destructive/15 text-destructive",
-  failed: "bg-destructive/15 text-destructive",
+  queued: "bg-muted/50 text-muted-foreground border-border/50",
+  scraping: "bg-sky-500/10 text-sky-400 border-sky-500/20",
+  qualifying: "bg-indigo-500/10 text-indigo-400 border-indigo-500/20",
+  awaiting_review: "bg-amber-500/10 text-amber-400 border-amber-500/20",
+  enriching: "bg-violet-500/10 text-violet-400 border-violet-500/20",
+  ready: "bg-emerald-500/10 text-emerald-400 border-emerald-500/20",
+  rejected: "bg-destructive/10 text-destructive border-destructive/20",
+  failed: "bg-destructive/10 text-destructive border-destructive/20",
+}
+
+const STATUS_LABELS: Record<string, string> = {
+  queued: "En cola",
+  scraping: "Scrapeando",
+  qualifying: "Calificando",
+  awaiting_review: "Revisión",
+  enriching: "Enriqueciendo",
+  ready: "Listo",
+  rejected: "Descartado",
+  failed: "Falló",
 }
 
 export function StatusBadge({ status }: { status: string }) {
   return (
     <Badge
-      variant="secondary"
+      variant="outline"
       className={cn(
-        "rounded-full border-0 font-medium",
-        STATUS_STYLES[status] ?? "bg-muted text-muted-foreground"
+        "rounded-md px-1.5 py-0 font-medium text-[10px] uppercase tracking-wider",
+        STATUS_STYLES[status] ?? "bg-muted/50 text-muted-foreground border-border/50"
       )}
     >
-      {status}
+      {STATUS_LABELS[status] ?? status}
     </Badge>
   )
 }
